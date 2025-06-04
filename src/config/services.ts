@@ -1,0 +1,5 @@
+export enum Services {
+  USERS_MS = 'USERS_MS',
+  APPOINTMENTS_MS = 'APPOINTMENTS_MS',
+  SERVICES_MS = 'SERVICES_MS',
+}
