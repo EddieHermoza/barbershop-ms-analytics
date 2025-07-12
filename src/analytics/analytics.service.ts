@@ -11,18 +11,19 @@ type TopCustomers = {
 }[]
 
 type TopServices = {
-  serviceId: string
+  serviceId: number
   _count: {
     serviceId: number
   }
 }[]
 
 type TopBarbers = {
-  barberId: string
+  barberId: number
   _count: {
     barberId: number
   }
 }[]
+
 @Injectable()
 export class AnalyticsService {
   constructor(
@@ -30,18 +31,20 @@ export class AnalyticsService {
     private readonly appointments: ClientProxy,
     @Inject(Services.USERS_MS) private readonly users: ClientProxy,
     @Inject(Services.SERVICES_MS) private readonly services: ClientProxy,
+    @Inject(Services.PAYMENTS_MS) private readonly payments: ClientProxy,
   ) {}
-  async getTopCustomers(limit: number) {
+  async getTopCustomers() {
     const customers: TopCustomers = await firstValueFrom(
-      this.appointments.send('get-top-customers', limit).pipe(
+      this.appointments.send('get-top-customers', {}).pipe(
         catchError((e) => {
           throw new RpcException(e)
         }),
       ),
     )
 
-    const ids = customers.map((c) => c.customerId)
-    console.warn(ids)
+    const validCustomers = customers.filter((c) => c.customerId !== 0)
+
+    const ids = validCustomers.map((c) => c.customerId)
     const data = await firstValueFrom(
       this.users.send('get-customers-by-ids', { ids }).pipe(
         catchError((e) => {
@@ -50,7 +53,7 @@ export class AnalyticsService {
       ),
     )
 
-    const merged = customers.map((c) => {
+    const merged = validCustomers.map((c) => {
       const customer = data.find((d) => d.id === c.customerId)
       return {
         ...customer,
@@ -61,16 +64,29 @@ export class AnalyticsService {
     return merged
   }
 
-  async getTopServices(limit: number) {
+  async getCustomersPerMonth() {
+    const customers = await firstValueFrom(
+      this.users.send('get-customers-per-month', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return customers
+  }
+
+  async getTopServices() {
     const services: TopServices = await firstValueFrom(
-      this.appointments.send('get-top-services', limit).pipe(
+      this.appointments.send('get-top-services', {}).pipe(
         catchError((e) => {
           throw new RpcException(e)
         }),
       ),
     )
 
-    const ids = services.map((s) => s.serviceId)
+    const validServices = services.filter((s) => s.serviceId !== 0)
+
+    const ids = validServices.map((s) => s.serviceId)
 
     const data = await firstValueFrom(
       this.services.send('get-services-by-ids', { ids }).pipe(
@@ -80,27 +96,31 @@ export class AnalyticsService {
       ),
     )
 
-    const merged = services.map((s) => {
-      const service = data.find((d) => d.id === s.serviceId)
-      return {
-        ...service,
-        totalAppointments: s._count.serviceId,
-      }
-    })
-
+    const merged = validServices
+      .map((s) => {
+        const service = data.find((d) => d.id === s.serviceId)
+        if (!service) return null
+        return {
+          ...service,
+          totalAppointments: s._count.serviceId,
+        }
+      })
+      .filter(Boolean)
     return merged
   }
 
-  async getTopBarbers(limit: number) {
+  async getTopBarbers() {
     const barbers: TopBarbers = await firstValueFrom(
-      this.appointments.send('get-top-barbers', limit).pipe(
+      this.appointments.send('get-top-barbers', {}).pipe(
         catchError((e) => {
           throw new RpcException(e)
         }),
       ),
     )
 
-    const ids = barbers.map((b) => b.barberId)
+    const validBarbers = barbers.filter((b) => b.barberId !== 0)
+
+    const ids = validBarbers.map((b) => b.barberId)
 
     const data = await firstValueFrom(
       this.users.send('get-barbers-by-ids', { ids }).pipe(
@@ -110,14 +130,69 @@ export class AnalyticsService {
       ),
     )
 
-    const merged = barbers.map((b) => {
-      const barber = data.find((d) => d.id === b.barberId)
-      return {
-        ...barber,
-        totalAppointments: b._count.barberId,
-      }
-    })
+    const merged = validBarbers
+      .map((b) => {
+        const barber = data.find((d) => d.id === b.barberId)
+        if (!barber) return null
+        return {
+          ...barber,
+          totalAppointments: b._count.barberId,
+        }
+      })
+      .filter(Boolean)
 
     return merged
+  }
+
+  async getPaymentsAnalytics() {
+    const payments = await firstValueFrom(
+      this.payments.send('get-payments-analytics', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return payments
+  }
+
+  async getPaymentsAnalyticsSummary() {
+    const summary = await firstValueFrom(
+      this.payments.send('get-payments-analytics-summary', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return summary
+  }
+  async getServicesPercentage() {
+    const percentage = await firstValueFrom(
+      this.services.send('get-services-percentage', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return percentage
+  }
+  async getBarbersPercentage() {
+    const percentage = await firstValueFrom(
+      this.users.send('get-barbers-percentage', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return percentage
+  }
+  async getCustomersRegistered() {
+    const registered = await firstValueFrom(
+      this.users.send('get-customers-registered', {}).pipe(
+        catchError((e) => {
+          throw new RpcException(e)
+        }),
+      ),
+    )
+    return registered
   }
 }

@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common'
-import { MessagePattern, Payload } from '@nestjs/microservices'
+import { MessagePattern } from '@nestjs/microservices'
 
 import { AnalyticsService } from './analytics.service'
 
@@ -8,17 +8,45 @@ export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
   @MessagePattern('get-top-customers')
-  topCustomers(@Payload('limit') limit: number) {
-    return this.analyticsService.getTopCustomers(limit)
+  topCustomers() {
+    return this.analyticsService.getTopCustomers()
+  }
+
+  @MessagePattern('get-customers-per-month')
+  customersperMonth() {
+    return this.analyticsService.getCustomersPerMonth()
   }
 
   @MessagePattern('get-top-barbers')
-  topBarbers(@Payload('limit') limit: number) {
-    return this.analyticsService.getTopBarbers(limit)
+  topBarbers() {
+    return this.analyticsService.getTopBarbers()
   }
 
   @MessagePattern('get-top-services')
-  topServices(@Payload('limit') limit: number) {
-    return this.analyticsService.getTopServices(limit)
+  topServices() {
+    return this.analyticsService.getTopServices()
+  }
+
+  @MessagePattern('get-payments-analytics')
+  paymentsAnalytics() {
+    return this.analyticsService.getPaymentsAnalytics()
+  }
+
+  @MessagePattern('get-payments-analytics-summary')
+  paymentsAnalyticsSummary() {
+    return this.analyticsService.getPaymentsAnalyticsSummary()
+  }
+
+  @MessagePattern('get-barbers-percentage')
+  barbersPercentage() {
+    return this.analyticsService.getBarbersPercentage()
+  }
+  @MessagePattern('get-services-percentage')
+  servicesPercentage() {
+    return this.analyticsService.getServicesPercentage()
+  }
+  @MessagePattern('get-customers-registered')
+  customersRegistered() {
+    return this.analyticsService.getCustomersRegistered()
   }
 }

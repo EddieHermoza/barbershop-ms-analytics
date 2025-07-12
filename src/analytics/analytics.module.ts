@@ -27,6 +27,14 @@ import { AnalyticsController } from './analytics.controller'
           port: envs.appointmentsMsPort,
         },
       },
+      {
+        name: Services.PAYMENTS_MS,
+        transport: Transport.TCP,
+        options: {
+          host: envs.paymentsMsHost,
+          port: envs.paymentsMsPort,
+        },
+      },
     ]),
   ],
   controllers: [AnalyticsController],
